@@ -10,25 +10,12 @@ import time
 
 
 MODELS = [
-    # "goated-coder:latest",
-    # "my-custom-model:latest",
-    # "deepseek-coder:latest",
-    # "granite-q8",
-    # "nemotron-ud4",
-    # "qwen2.5-coder:3b",
-    #"gemma2:2b",
-    # "ministral-web2",
-    # "ministral-3:3b",
-    # "gemma4:e4b",
-    # "gemma4-e4b-text:latest"
-    #"hf.co/unsloth/gemma-4-E4B-it-qat-GGUF:UD-Q4_K_XL",
-    # "qwen3:4b"
+    "qwen3:4b",
     "gemma2:2b",
-    # "qwen3.5:4b",
-    # "gemma2:2b-instruct-q4_K_M",
-     # "ministral-3:3b",
-     # "gemma4:e4b",
-
+    "gemma4:e4b",
+    "gemma4-e4b-text:latest",
+    "ministral-web2",
+    "ministral-3:3b",
 ]
 
 with open("prompt.json", "r") as f:

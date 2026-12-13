@@ -8,6 +8,7 @@ A local benchmarking pipeline that asks Ollama models to generate Tailwind CSS w
 - Uses Tailwind CSS through the Tailwind browser Play CDN.
 - Selects elements by explicit `id` attributes for model-generated JavaScript.
 - Opens each generated page in the default browser.
+- Saves a full-page `screenshot.png` for each standalone and benchmark generation using a 1440 × 900 viewport.
 - Writes one complete output folder per generation.
 - Benchmarks multiple Ollama models and records timing and token metrics in CSV format.
 - Includes 125 generated pages and 41 recorded benchmark results in the existing `outputs/` and `bench_res.csv` data.
@@ -35,7 +36,8 @@ A local benchmarking pipeline that asks Ollama models to generate Tailwind CSS w
         `-- <website>_<run>/
             |-- index.html
             |-- script.js
-            `-- prompt.json
+            |-- prompt.json
+            `-- screenshot.png
 ```
 
 ## Requirements
@@ -46,17 +48,14 @@ A local benchmarking pipeline that asks Ollama models to generate Tailwind CSS w
 - At least one Ollama model available
 - Internet access for the Tailwind browser CDN
 
-The project virtual environment already contains the following Python package:
-
-```text
-ollama
-```
-
-If recreating the environment, install it with:
+Install the Python dependencies and the Chromium browser used for screenshots:
 
 ```powershell
-python -m pip install ollama
+python -m pip install ollama playwright
+python -m playwright install chromium
 ```
+
+If screenshot capture fails, the generator prints a warning and keeps the generated site. Benchmark runtime excludes screenshot capture.
 
 ## Setup
 
@@ -83,7 +82,7 @@ ollama list
 Pull a model if needed:
 
 ```powershell
-ollama pull gemma2:2b
+ollama pull qwen3:4b
 ```
 
 ## Generate One Website
@@ -91,7 +90,7 @@ ollama pull gemma2:2b
 The default standalone configuration is defined in `main.py`:
 
 ```python
-model_name = "Secqwen3-4b:latest"
+model_name = "qwen3:4b"
 promptNum = 0
 ```
 

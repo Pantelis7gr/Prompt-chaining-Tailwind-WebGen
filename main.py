@@ -9,6 +9,25 @@ import json
 from metrics import GenerationStats
 import time
 
+
+def save_screenshot(index_file_uri: str, screenshot_path: Path) -> None:
+    try:
+        from playwright.sync_api import Error, sync_playwright
+    except ImportError:
+        print("Screenshot skipped. Install Playwright with 'python -m pip install playwright' "
+              "and then run 'python -m playwright install chromium'.", file=sys.stderr)
+        return
+
+    try:
+        with sync_playwright() as playwright:
+            with playwright.chromium.launch() as browser:
+                page = browser.new_page(viewport={"width": 1440, "height": 900})
+                page.goto(index_file_uri, wait_until="load")
+                page.screenshot(path=screenshot_path, full_page=True)
+    except (Error, OSError) as exc:
+        print(f"Could not save screenshot to {screenshot_path}: {exc}", file=sys.stderr)
+
+
 # =====================================================================
 # THESIS VARIABLES (Tune these parameters to test different results!)
 # =====================================================================
@@ -117,8 +136,8 @@ def generate_website(model_name: str,promptNum: int) -> GenerationStats:
 
     start_time = time.time()
     js_prompt = prompts[promptNum]["js"]
-    #check if js_prompt is empty or only whitespace
-    if(not js_prompt or not js_prompt.strip() == ""):
+    js_code = ""
+    if js_prompt and js_prompt.strip():
         js_system_prompt = (
             "You are an expert web developer. Based on the provided Tailwind-styled HTML, "
             "Select elements using their exact id attributes from the HTML with document.getElementById()—never guess structural selectors like nth-child. "
@@ -173,11 +192,12 @@ def generate_website(model_name: str,promptNum: int) -> GenerationStats:
             break
 
     stats.total_runtime = time.time() - script_start_time
+    save_screenshot(index_file_uri, output_dir / "screenshot.png")
     return stats
 
 
 if __name__ == "__main__":
-    model_name = "Secqwen3-4b:latest"  # Default model for standalone execution
+    model_name = "qwen3:4b"  # Default model for standalone execution
     promptNum = 0  # Default prompt index for standalone execution
     print(f"🚀 Initializing Tailwind request using model: {model_name}...")
     generate_website(model_name,promptNum)
