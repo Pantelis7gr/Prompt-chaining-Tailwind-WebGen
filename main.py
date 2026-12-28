@@ -122,7 +122,7 @@ def generate_website(model_name: str,promptNum: int) -> GenerationStats:
     js_code = ""
     if js_prompt and js_prompt.strip():
         js_system_prompt = (
-            "You are an expert web developer. Based on the provided Tailwind-styled HTML, "
+            "You are an expert web developer. Based on the provided Tailwind-styled HTML5, "
             "Select elements using their exact id attributes from the HTML with document.getElementById()—never guess structural selectors like nth-child. "
             "write the JavaScript required for interactivity. "
             "When toggling visibility or visual states, toggle Tailwind CSS utility classes (such as 'hidden'). "
