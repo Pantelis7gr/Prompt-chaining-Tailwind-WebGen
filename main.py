@@ -53,7 +53,7 @@ def generate_website(model_name: str,promptNum: int) -> GenerationStats:
     # =====================================================================
 
     html_system_prompt = (
-        "You are an automated web generator. You output ONLY raw HTML code styled with Tailwind CSS utility classes in class attributes. "
+        "You are an expert web developer. You output ONLY raw HTML code styled with Tailwind CSS utility classes in class attributes. "
         "PRODUCE HTML WITH TAILWIND CSS UTILITY CLASSES ONLY. "
         "Output ONLY the code inside a single ```html block."
         "NO <style> TAGS, NO <script> TAGS, AND NO EXTERNAL CSS <link> TAGS."
