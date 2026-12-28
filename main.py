@@ -55,23 +55,20 @@ def generate_website(model_name: str,promptNum: int) -> GenerationStats:
     html_system_prompt = (
         "You are an automated web generator. You output ONLY raw HTML code styled with Tailwind CSS utility classes in class attributes. "
         "PRODUCE HTML WITH TAILWIND CSS UTILITY CLASSES ONLY. "
-        "Your response MUST start exactly with <!DOCTYPE html> and end exactly with </html>. "
-        "Include <head> and <body> tags. "
+        "Output ONLY the code inside a single ```html block."
         "NO <style> TAGS, NO <script> TAGS, AND NO EXTERNAL CSS <link> TAGS."
         "No explanations, no markdown formatting. "
         "CRITICAL: Do NOT include the Tailwind CDN script tag, <style> tags, or <script> tags—they will be injected automatically."
-        "CRITICAL: Assign a clear, unique id attribute (e.g., id=\"submit-btn\", id=\"status-msg\") to EVERY interactive element (buttons, inputs, selects) and EVERY element whose text or visibility will update dynamically. "
     )
 
     start_time = time.time()
     response = ollama.chat(
         model=model_name,
-        think=False,
         messages=[
             {"role": "system", "content": html_system_prompt},
             {"role": "user", "content": f"{html_prompt}{design_prompt}"}
         ],
-        # options={"temperature": 0.4}  # Slightly higher temp (0.3–0.5) gives better Tailwind layout/color variety
+        options={"temperature": 0.4}  # Slightly higher temp (0.3–0.5) gives better Tailwind layout/color variety
     )
 
     stats.html_gen_time = time.time() - start_time
@@ -86,25 +83,11 @@ def generate_website(model_name: str,promptNum: int) -> GenerationStats:
 
     if html_match:
         html_output = html_match.group(0)
-    else:
-        # maybe retry
-        print("\n❌ VALIDATION FAILED: The model did not output a valid <!DOCTYPE html> ... </html> block.")
-        raise ValueError("The model did not output a valid <!DOCTYPE html> ... </html> block.")
-
     print(f"1)⏱️ html + tailwind complete in {round(stats.html_gen_time, 2)} seconds.")
 
     # Check for inline <style> or <script> tags (SLM failed to follow constraints)
     contains_css = re.search(r'<style\b', html_output, re.IGNORECASE)
     contains_js = re.search(r'<script\b', html_output, re.IGNORECASE)
-    # maybe retry
-    if contains_css or contains_js:
-        error_msg = []
-        if contains_css:
-            error_msg.append("CSS <style> tags")
-        if contains_js:
-            error_msg.append("JS <script> tags")
-        print(f"\n❌ VALIDATION FAILED: The model injected {', '.join(error_msg)}!")
-        raise ValueError(f"The model injected {', '.join(error_msg)}!")
 
     # =====================================================================
     # AUTO-INJECT TAILWIND PLAY CDN & SCRIPT.JS

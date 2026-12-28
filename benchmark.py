@@ -1,5 +1,6 @@
 # benchmark.py
 import csv
+import ctypes
 import json
 from pathlib import Path
 from main import generate_website
@@ -10,12 +11,10 @@ import time
 
 
 MODELS = [
-    "qwen3:4b",
     "gemma2:2b",
-    "gemma4:e4b",
-    "gemma4-e4b-text:latest",
-    "ministral-web2",
     "ministral-3:3b",
+    "qwen3:4b",
+    "gemma4:e4b",
 ]
 
 with open("prompt.json", "r") as f:
@@ -75,5 +74,16 @@ with open("prompt.json", "r") as f:
     #sleep for 15 seconds to allow Ollama server to reset
     time.sleep(15)
 
+def sleep_pc():
+    suspend = ctypes.WinDLL("PowrProf.dll", use_last_error=True).SetSuspendState
+    suspend.argtypes = (ctypes.c_ubyte, ctypes.c_ubyte, ctypes.c_ubyte)
+    suspend.restype = ctypes.c_ubyte
+
+    print("Benchmark finished. Putting the PC to sleep.", flush=True)
+    if not suspend(False, False, False):
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
 if __name__ == "__main__":
     main()
+    sleep_pc()
