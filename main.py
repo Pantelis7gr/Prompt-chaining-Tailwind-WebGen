@@ -53,11 +53,10 @@ def generate_website(model_name: str,promptNum: int) -> GenerationStats:
     # =====================================================================
 
     html_system_prompt = (
-        "You are an expert web developer. You output ONLY raw HTML code styled with Tailwind CSS utility classes in class attributes. "
+        "You are an expert web developer. You output ONLY raw HTML5 code styled with Tailwind CSS utility classes in class attributes. "
         "PRODUCE HTML WITH TAILWIND CSS UTILITY CLASSES ONLY. "
-        "Output ONLY the code inside a single ```html block."
+        "Output ONLY the code inside a single ```html block, with no markdown formatting."
         "NO <style> TAGS, NO <script> TAGS, AND NO EXTERNAL CSS <link> TAGS."
-        "No explanations, no markdown formatting. "
         "CRITICAL: Do NOT include the Tailwind CDN script tag, <style> tags, or <script> tags—they will be injected automatically."
     )
 
@@ -122,11 +121,9 @@ def generate_website(model_name: str,promptNum: int) -> GenerationStats:
     js_code = ""
     if js_prompt and js_prompt.strip():
         js_system_prompt = (
-            "You are an expert web developer. Based on the provided Tailwind-styled HTML5, "
-            "Select elements using their exact id attributes from the HTML with document.getElementById()—never guess structural selectors like nth-child. "
-            "write the JavaScript required for interactivity. "
-            "When toggling visibility or visual states, toggle Tailwind CSS utility classes (such as 'hidden'). "
+            "You are an expert web developer. Based on the provided Tailwind-styled HTML, write the JavaScript required for interactivity. "
             "Output ONLY the javascript code inside a markdown block (```javascript ... ```). Do not include any other text."
+
         )
 
         js_response = ollama.chat(
